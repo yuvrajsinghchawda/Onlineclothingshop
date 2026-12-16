@@ -7,6 +7,7 @@ $db   = getenv('DB_NAME') ?: 'online_shop';
 $user = getenv('DB_USER') ?: 'root';
 $pass = getenv('DB_PASSWORD') ?: '';
 $port = getenv('DB_PORT') ?: '3306';
+$sslCa = getenv('DB_SSL_CA') ?: '';
 
 const UPLOAD_DIR = __DIR__ . '/uploads/';
 const PER_PAGE   = 8;
@@ -17,11 +18,25 @@ if (session_status() === PHP_SESSION_NONE) {
 
 try {
     $dsn = "mysql:host={$host};port={$port};dbname={$db};charset=utf8mb4";
-    $pdo = new PDO($dsn, $user, $pass, [
+    $options = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
+    ];
+
+    // Managed MySQL-compatible providers such as TiDB Cloud require TLS.
+    // Set DB_SSL_CA to the mounted CA certificate path to enable verified TLS.
+    if ($sslCa !== '') {
+        if (!is_file($sslCa) || !defined('PDO::MYSQL_ATTR_SSL_CA')) {
+            throw new RuntimeException('Database SSL CA certificate is missing or PDO MySQL SSL support is unavailable.');
+        }
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+        if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
+    }
+
+    $pdo = new PDO($dsn, $user, $pass, $options);
 } catch (PDOException $ex) {
     error_log('Database connection failed: ' . $ex->getMessage());
     http_response_code(503);

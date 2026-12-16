@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../db.php';
+require_once __DIR__ . '/db.php';
 if (!is_admin()) {
     flash('Admin access only. Please login as admin.');
-    header('Location: ../login.php');
+    header('Location: login.php');
     exit;
 }
 $flash = $_SESSION['flash'] ?? '';
@@ -14,7 +14,7 @@ unset($_SESSION['flash']);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin | ShopEasy</title>
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav class="nav admin">
@@ -25,8 +25,8 @@ unset($_SESSION['flash']);
         <a href="products.php">Products</a>
         <a href="orders.php">Orders</a>
         <a href="users.php">Customers</a>
-        <a href="../index.php">View Store</a>
-        <a href="../logout.php">Logout</a>
+        <a href="index.php">View Store</a>
+        <a href="logout.php">Logout</a>
     </div>
 </nav>
 <main class="container">

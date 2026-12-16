@@ -1,4 +1,2 @@
-# Never execute scripts from the uploads folder
-<FilesMatch "\.(php|phtml|php5|phar)$">
-    Require all denied
-</FilesMatch>
+# Upload-folder PHP protection is configured in uploads/.htaccess.
+# Do not deny PHP files across the whole website root.

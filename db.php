@@ -1,9 +1,12 @@
 <?php
-// ---------- Configuration (XAMPP defaults) ----------
-$host = 'localhost';
-$db   = 'online_shop';
-$user = 'root';
-$pass = '';
+// Database configuration.
+// Local XAMPP defaults are kept for development; on Render set these
+// environment variables in the service dashboard.
+$host = getenv('DB_HOST') ?: 'localhost';
+$db   = getenv('DB_NAME') ?: 'online_shop';
+$user = getenv('DB_USER') ?: 'root';
+$pass = getenv('DB_PASSWORD') ?: '';
+$port = getenv('DB_PORT') ?: '3306';
 
 const UPLOAD_DIR = __DIR__ . '/uploads/';
 const PER_PAGE   = 8;
@@ -13,10 +16,16 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 try {
-    $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $dsn = "mysql:host={$host};port={$port};dbname={$db};charset=utf8mb4";
+    $pdo = new PDO($dsn, $user, $pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
 } catch (PDOException $ex) {
-    die('Database connection failed: ' . $ex->getMessage());
+    error_log('Database connection failed: ' . $ex->getMessage());
+    http_response_code(503);
+    die('Database connection failed. Please check the database environment variables in the hosting settings.');
 }
 
 $_SESSION['cart'] = $_SESSION['cart'] ?? [];   // [product_id => qty]

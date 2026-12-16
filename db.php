@@ -7,7 +7,8 @@ $db   = getenv('DB_NAME') ?: 'online_shop';
 $user = getenv('DB_USER') ?: 'root';
 $pass = getenv('DB_PASSWORD') ?: '';
 $port = getenv('DB_PORT') ?: '3306';
-$sslCa = getenv('DB_SSL_CA') ?: '';
+$isHostedDb = getenv('DB_HOST') !== false && getenv('DB_HOST') !== '';
+$sslCa = getenv('DB_SSL_CA') ?: ($isHostedDb ? '/etc/ssl/certs/ca-certificates.crt' : '');
 
 const UPLOAD_DIR = __DIR__ . '/uploads/';
 const PER_PAGE   = 8;

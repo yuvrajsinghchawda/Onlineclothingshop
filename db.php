@@ -1,0 +1,98 @@
+<?php
+// ---------- Configuration (XAMPP defaults) ----------
+$host = 'localhost';
+$db   = 'online_shop';
+$user = 'root';
+$pass = '';
+
+const UPLOAD_DIR = __DIR__ . '/uploads/';
+const PER_PAGE   = 8;
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+try {
+    $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+} catch (PDOException $ex) {
+    die('Database connection failed: ' . $ex->getMessage());
+}
+
+$_SESSION['cart'] = $_SESSION['cart'] ?? [];   // [product_id => qty]
+
+// ---------- Helpers ----------
+function e($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+function money($n) { return '₹' . number_format((float)$n, 2); }
+function flash($msg) { $_SESSION['flash'] = $msg; }
+
+function csrf_token() {
+    if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(16)); }
+    return $_SESSION['csrf'];
+}
+function csrf_field() { return '<input type="hidden" name="csrf" value="' . csrf_token() . '">'; }
+function csrf_verify() {
+    if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
+        http_response_code(419);
+        die('Invalid or expired form token. Please go back, refresh and try again.');
+    }
+}
+
+function current_user() { return $_SESSION['user'] ?? null; }
+function is_admin() { return (current_user()['role'] ?? '') === 'admin'; }
+function require_login() {
+    if (!current_user()) {
+        $_SESSION['after_login'] = basename($_SERVER['PHP_SELF']);
+        flash('Please login to continue.');
+        header('Location: login.php');
+        exit;
+    }
+}
+
+function category_emoji($name) {
+    $map = ['Electronics' => '📱', 'Fashion' => '👕', 'Home & Kitchen' => '🍳', 'Books' => '📚', 'Sports' => '⚽'];
+    return $map[$name] ?? '🛍️';
+}
+// $base = '' for root pages, '../' for admin pages
+function product_image($p, $base = '') {
+    if (!empty($p['image']) && is_file(UPLOAD_DIR . $p['image'])) {
+        return '<img src="' . $base . 'uploads/' . e($p['image']) . '" alt="' . e($p['name']) . '">';
+    }
+    return '<span class="emoji">' . category_emoji($p['category'] ?? '') . '</span>';
+}
+function get_product($pdo, $id) {
+    $s = $pdo->prepare('SELECT p.*, c.name AS category FROM products p JOIN categories c ON c.id = p.category_id WHERE p.id = ?');
+    $s->execute([$id]);
+    return $s->fetch(PDO::FETCH_ASSOC);
+}
+
+// Cancel an order and put its items back into stock (transaction).
+// $userId = null for admin, or the customer's id (customers can only cancel their own Pending orders).
+function cancel_order(PDO $pdo, int $orderId, ?int $userId = null): bool {
+    $pdo->beginTransaction();
+    try {
+        $sql = 'SELECT * FROM orders WHERE id = ?' . ($userId !== null ? ' AND user_id = ?' : '') . ' FOR UPDATE';
+        $s = $pdo->prepare($sql);
+        $s->execute($userId !== null ? [$orderId, $userId] : [$orderId]);
+        $o = $s->fetch(PDO::FETCH_ASSOC);
+
+        if (!$o || in_array($o['status'], ['Cancelled', 'Delivered'], true)
+            || ($userId !== null && $o['status'] !== 'Pending')) {
+            $pdo->rollBack();
+            return false;
+        }
+
+        $items = $pdo->prepare('SELECT product_id, qty FROM order_items WHERE order_id = ?');
+        $items->execute([$orderId]);
+        $restock = $pdo->prepare('UPDATE products SET stock = stock + ? WHERE id = ?');
+        foreach ($items->fetchAll(PDO::FETCH_ASSOC) as $i) {
+            $restock->execute([$i['qty'], $i['product_id']]);
+        }
+        $pdo->prepare("UPDATE orders SET status = 'Cancelled' WHERE id = ?")->execute([$orderId]);
+        $pdo->commit();
+        return true;
+    } catch (Exception $ex) {
+        $pdo->rollBack();
+        return false;
+    }
+}

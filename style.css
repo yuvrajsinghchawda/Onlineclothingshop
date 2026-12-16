@@ -1,0 +1,66 @@
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f6f7fb; color: #222; }
+a { color: #2563eb; }
+a.plain { color: inherit; text-decoration: none; }
+.nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px 28px; background: #1e293b; }
+.nav.admin { background: #0f3d3e; }
+.nav a { color: #fff; text-decoration: none; margin-left: 16px; }
+.nav .brand { font-size: 22px; font-weight: bold; margin-left: 0; }
+.container { max-width: 1100px; margin: 28px auto; padding: 0 16px; min-height: 70vh; }
+.narrow { max-width: 440px; margin: 0 auto; }
+.footer { text-align: center; padding: 18px; color: #777; font-size: 14px; }
+.msg { padding: 10px 14px; background: #e6f4ea; border: 1px solid #9ccc9c; border-radius: 6px; margin-bottom: 16px; }
+.msg.error { background: #fdecea; border-color: #e0a09a; }
+.muted { color: #777; font-size: 14px; }
+.right { float: right; }
+.center { text-align: center; padding: 50px 0; }
+
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=file], select, textarea {
+    padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font: inherit; background: #fff; }
+.form label { display: block; margin-top: 12px; font-weight: 600; }
+.form input, .form select, .form textarea { width: 100%; margin-top: 4px; font-weight: normal; }
+.form .btn { margin-top: 16px; }
+
+.btn { display: inline-block; padding: 9px 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px;
+       cursor: pointer; text-decoration: none; font: inherit; }
+.btn.small { padding: 5px 10px; font-size: 14px; }
+.btn.danger { background: #dc2626; }
+form.inline { display: inline; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+.card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.card h3 { margin: 10px 0 2px; font-size: 17px; }
+.thumb { height: 150px; background: #eef0f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; text-decoration: none; }
+.thumb img { max-width: 100%; max-height: 100%; object-fit: cover; }
+.thumb.big { height: 320px; }
+.thumb.tiny { height: 60px; width: 60px; }
+.thumb.tiny .emoji { font-size: 30px; }
+.emoji { font-size: 64px; }
+.price { font-size: 20px; font-weight: bold; margin: 6px 0; }
+.price.large { font-size: 28px; }
+.out { color: #dc2626; font-weight: bold; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 14px; }
+th, td { border: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; }
+th { background: #f0f0f4; }
+
+.two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; }
+.summary { background: #fff; padding: 18px; border-radius: 10px; height: fit-content; }
+@media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+
+.pager { margin: 24px 0; text-align: center; }
+.pager a { display: inline-block; padding: 6px 12px; margin: 0 2px; border: 1px solid #ccc; border-radius: 6px; text-decoration: none; background: #fff; }
+.pager a.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+.order-box { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.order-head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.badge { padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; background: #e5e7eb; }
+.badge.pending { background: #fef3c7; color: #92400e; }
+.badge.shipped { background: #dbeafe; color: #1e40af; }
+.badge.delivered { background: #dcfce7; color: #166534; }
+.badge.cancelled { background: #fee2e2; color: #991b1b; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.stat .num { font-size: 28px; font-weight: bold; }
